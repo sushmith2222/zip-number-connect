@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose Level | ZIP Puzzle</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <h2>ZIP<span>.</span></h2>
+      <div>
+        <a href="/">Home</a>
+        <a href="/levels">Levels</a>
+        <a href="/about">About</a>
+      </div>
+    </nav>
+
+    <section class="levels-section">
+      <span class="tag">YOUR CHALLENGE STARTS HERE</span>
+      <h1>Choose Your <span>Level</span></h1>
+      <p>Select a difficulty and test your number-connecting skills.</p>
+
+      <div class="level-container">
+        <div class="level-card">
+          <div class="level-icon">🌱</div>
+          <h2>Easy</h2>
+          <p>Start with simple number puzzles.</p>
+          <span class="difficulty">3 × 3 GRID</span>
+          <a href="/game?level=easy" class="play-btn">Start Level →</a>
+        </div>
+
+        <div class="level-card">
+          <div class="level-icon">⚡</div>
+          <h2>Medium</h2>
+          <p>Challenge yourself with bigger puzzles.</p>
+          <span class="difficulty">4 × 4 GRID</span>
+          <a href="/game?level=medium" class="play-btn">Start Level →</a>
+        </div>
+
+        <div class="level-card">
+          <div class="level-icon">🔥</div>
+          <h2>Hard</h2>
+          <p>Test your skills with advanced puzzles.</p>
+          <span class="difficulty">5 × 5 GRID</span>
+          <a href="/game?level=hard" class="play-btn">Start Level →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>© 2026 ZIP Puzzle Game | Challenge Your Mind</footer>
+  </body>
+</html>

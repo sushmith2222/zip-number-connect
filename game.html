@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Play ZIP | Number Connect</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <style>
+      .congrats-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(5, 8, 30, 0.96);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        overflow-y: auto;
+      }
+
+      .congrats-overlay.show {
+        display: flex;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .congrats-card {
+        width: 100%;
+        max-width: 480px;
+        padding: 35px 25px;
+        text-align: center;
+        border-radius: 24px;
+        background: linear-gradient(145deg, #211b50, #302466);
+        border: 1px solid rgba(180, 150, 255, 0.35);
+        box-shadow: 0 0 45px rgba(125, 90, 255, 0.25);
+        animation: popIn 0.6s ease;
+        position: relative;
+        z-index: 2;
+      }
+
+      .trophy {
+        font-size: 65px;
+        margin-bottom: 12px;
+        animation: bounce 1.2s infinite;
+      }
+
+      .congrats-card h1 {
+        color: #ffd75e;
+        font-size: 34px;
+        margin-bottom: 10px;
+      }
+
+      .congrats-card > p {
+        color: #ddd8ff;
+        margin-bottom: 25px;
+      }
+
+      .final-score {
+        margin: 20px 0;
+        padding: 20px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .final-score h2 {
+        color: #a7ffb5;
+        font-size: 42px;
+        margin: 8px 0;
+      }
+
+      .final-score span {
+        color: #c9c3f5;
+        font-size: 13px;
+        letter-spacing: 2px;
+      }
+
+      .result-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .result-box {
+        padding: 16px 8px;
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+      }
+
+      .result-box h3 {
+        margin-top: 8px;
+        color: #ffffff;
+      }
+
+      .bonus-message {
+        color: #ffd75e;
+        margin: 15px 0 25px;
+        font-size: 18px;
+      }
+
+      .congrats-buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .congrats-buttons button {
+        padding: 13px 22px;
+        border: none;
+        border-radius: 10px;
+        background: #8066e8;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .congrats-buttons button:last-child {
+        background: #41366f;
+      }
+
+      .congrats-buttons button:hover {
+        transform: translateY(-2px);
+      }
+
+      .confetti {
+        position: fixed;
+        top: -15px;
+        width: 9px;
+        height: 14px;
+        z-index: 1;
+        pointer-events: none;
+        animation: confettiFall 3.5s linear forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes popIn {
+        from {
+          transform: scale(0.75);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+
+      @keyframes confettiFall {
+        to {
+          transform: translateY(110vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .congrats-card h1 {
+          font-size: 27px;
+        }
+
+        .final-score h2 {
+          font-size: 35px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <h2>ZIP<span>.</span></h2>
+      <div>
+        <a href="/">Home</a>
+        <a href="/levels">Levels</a>
+        <a href="/about">About</a>
+      </div>
+    </nav>
+
+    <section class="game-section">
+      <div class="game-heading">
+        <span class="tag">NUMBER CONNECT CHALLENGE</span>
+        <h1>Complete the <span>Path</span></h1>
+        <p>Connect numbers 1 to 10 and fill every cell.</p>
+      </div>
+
+      <div class="game-info">
+        <div class="info-card">
+          <span>LEVEL</span>
+          <h3 id="levelName">{{ level_info.name }}</h3>
+        </div>
+
+        <div class="info-card">
+          <span>TIME</span>
+          <h3 id="timer">00:00</h3>
+        </div>
+
+        <div class="info-card">
+          <span>SCORE</span>
+          <h3 id="score">0</h3>
+        </div>
+
+        <div class="info-card">
+          <span>HINTS LEFT</span>
+          <h3 id="hintsLeft">{{ level_info.hints }}</h3>
+        </div>
+      </div>
+
+      <div class="game-board">
+        <div id="puzzleGrid" class="puzzle-grid"></div>
+      </div>
+
+      <p id="gameMessage">Start connecting from number 1!</p>
+
+      <div class="game-buttons">
+        <button onclick="restartGame()">↻ Restart</button>
+        <button onclick="showHint()">💡 Hint</button>
+        <button onclick="goToLevels()">Levels</button>
+      </div>
+    </section>
+
+    <!-- Congratulations screen -->
+    <div id="congratsScreen" class="congrats-overlay">
+      <div class="congrats-card">
+        <div class="trophy">🏆</div>
+
+        <h1>Congratulations!</h1>
+
+        <p>You did it! Puzzle completed successfully.</p>
+
+        <div class="final-score">
+          <span>YOUR FINAL SCORE</span>
+          <h2 id="finalScore">0</h2>
+        </div>
+
+        <div class="result-details">
+          <div class="result-box">
+            ⏱ Time
+            <h3 id="finalTime">00:00</h3>
+          </div>
+
+          <div class="result-box">
+            💡 Hints Used
+            <h3 id="finalHints">0 / 5</h3>
+          </div>
+        </div>
+
+        <h3 class="bonus-message">⭐ Excellent Work! ⭐</h3>
+
+        <div class="congrats-buttons">
+          <button onclick="restartGame()">Play Again</button>
+          <button onclick="goToLevels()">Choose Level</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.ZIP_PUZZLE = {{ puzzle | tojson }};
+      window.ZIP_LEVEL = {{ level_key | tojson }};
+      window.ZIP_HINTS = {{ level_info.hints | tojson }};
+    </script>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+  </body>
+</html>
